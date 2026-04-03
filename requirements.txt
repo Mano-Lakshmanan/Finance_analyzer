@@ -1,0 +1,7 @@
+flask
+requests
+nltk
+numpy
+scikit-learn
+feedparser
+beautifulsoup4

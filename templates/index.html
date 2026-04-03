@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance News Summary Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --surface: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --primary: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 10% 0%, #1f2937 0%, #0f172a 40%, #020617 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem;
+    }
+    .container {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      background: linear-gradient(180deg, #111827 0%, #0b1225 100%);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem; }
+    h1 { margin: .2rem 0 .2rem; font-size: 1.5rem; }
+    p.subtitle { margin: 0; color: #cbd5e1; }
+    .btn { border: 0; border-radius: 10px; padding: .7rem 1rem; font-size: .95rem; font-weight: 600; background: var(--primary); color: #fff; cursor: pointer; transition: all .15s ease; }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .meta { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .chip { font-size: .8rem; color: #e2e8f0; background: #111827; border: 1px solid #334155; border-radius: 999px; padding: .3rem .65rem; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: .85rem; margin-top: 1rem; }
+    .card { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius); padding: 1rem; box-shadow: 0 5px 25px rgba(0,0,0,.2); }
+    .card h2 { margin: 0 0 .45rem; font-size: 1rem; color: #f8fafc; }
+    .card p { margin: 0; line-height: 1.5; color: #d1d5db; }
+    .small { font-size: .82rem; color: #94a3b8; margin-top: .5rem; }
+    .notice { margin-top: .35rem; font-size: .9rem; color: #f9fafb; background: #262f42; border-left: 3px solid #7dd3fc; padding: .45rem .6rem; border-radius: 8px; }
+    .error { background: #6b1822; border-left: 3px solid #f87171; }
+    #loading { display: none; margin-top: .5rem; font-weight: 600; color: #93c5fd; }
+    @media (max-width: 700px) { .container { padding: .8rem; } h1 { font-size: 1.25rem; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📈 Finance News Summarizer</h1>
+        <p class="subtitle">Extract important insights quickly from the latest finance headlines.</p>
+      </div>
+      <div>
+        <button id="refreshBtn" class="btn" onclick="loadNews()">Get Latest Finance Summary</button>
+        <div id="loading">Loading news…</div>
+      </div>
+    </header>
+
+    <div class="meta">
+      <span class="chip">Source: Yahoo Finance RSS</span>
+      <span class="chip" id="lastUpdated">Last updated: --</span>
+    </div>
+
+    <div id="notice" class="notice" style="display:none;"></div>
+    <div id="error" class="notice error" style="display:none;"></div>
+
+    <section class="grid">
+      <article class="card">
+        <h2>📰 Headline</h2>
+        <p id="title">Press the button to load the latest finance news.</p>
+      </article>
+      <article class="card">
+        <h2>🧾 Article (raw text)</h2>
+        <p id="article">No text yet.</p>
+      </article>
+      <article class="card">
+        <h2>✅ Extractive Summary</h2>
+        <p id="summary">No summary yet.</p>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    async function loadNews() {
+      const loading = document.getElementById('loading');
+      const notice = document.getElementById('notice');
+      const error = document.getElementById('error');
+      const btn = document.getElementById('refreshBtn');
+      notice.style.display = 'none';
+      error.style.display = 'none';
+      loading.style.display = 'inline-block';
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch('/news');
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          throw new Error(data.error || 'Failed to load news');
+        }
+
+        document.getElementById('title').innerText = data.title || 'No title';
+        document.getElementById('article').innerText = data.article || 'No article text available.';
+        document.getElementById('summary').innerText = data.summary || 'No summary computed yet.';
+
+        document.getElementById('lastUpdated').innerText = 'Last updated: ' + new Date().toLocaleTimeString();
+
+        if (data.notice) {
+          notice.style.display = 'block';
+          notice.innerText = data.notice;
+        }
+      } catch (err) {
+        error.style.display = 'block';
+        error.innerText = 'Error: ' + (err.message || 'Could not fetch summary');
+      } finally {
+        loading.style.display = 'none';
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadNews();
+    });
+  </script>
+</body>
+</html>
